@@ -70,9 +70,9 @@ td:last-child{text-align:right;color:var(--gold)}
 @media (max-width:860px){
   .ui{padding:12px}
   .sheet{top:auto;left:12px;right:12px;width:auto;bottom:118px;max-height:48%}
-  .brand h1{font-size:20px}.brand p{display:none}
+  .brand{padding:10px 12px;gap:10px}.brand img{width:26px}.brand h1{font-size:17px;white-space:nowrap}.brand p{display:none}
+  .top{flex-wrap:wrap}.tools{flex-wrap:wrap;gap:6px}.tools .btn{font-size:12px;padding:8px 10px}
   .hint{display:none}
-  .tools .btn{padding:10px 12px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -149,6 +149,7 @@ td:last-child{text-align:right;color:var(--gold)}
       <button class="chip" data-view="rail" aria-pressed="false">Rail kaos</button>
       <button class="chip" data-view="table" aria-pressed="false">Meja display</button>
       <button class="chip" data-view="wall" aria-pressed="false">Dinding logo</button>
+      <button class="chip" data-view="back" aria-pressed="false">Tampak belakang</button>
     </div>
   </div>
 </div>
@@ -641,17 +642,21 @@ function signTex(name, light) {
 }
 const SHOPS = ['MONO HOME', 'LUMA BEAUTY', 'KOPI SENJA', 'NORD EYEWEAR', 'URBAN SPORT', 'AURA JEWEL', 'PAGE & INK', 'SORA TEA', 'KIDO TOYS', 'FIT LAB', 'ORBIT CINEMA', 'TERRA KITCHEN', 'BLOOM', 'VOLT TECH', 'MAISON 9', 'ALTO SHOES', 'CASA LIVING', 'PIXEL PLAY', 'NOMAD BAG', 'SEVEN SCENT'];
 let shopI = 0;
+const FACADES = [std({ color:0xD9D2C6, roughness:.85 }), std({ color:0x2a2724, roughness:.5, metalness:.3 }), phys({ map:rep(woodCanvas('#7a5a3c', '45,28,14', 512, 512), 2, 1), roughness:.5 }), std({ color:0x9a948b, roughness:.7 }), std({ color:0xE9E3D8, roughness:.4 })];
 function storefront(w, h, parent) { // centered at origin, facing +z
-  const g = new THREE.Group(); parent.add(g); const k = shopI++;
+  const g = new THREE.Group(); parent.add(g); const k = shopI++, fm = FACADES[k % FACADES.length], dark = k % 5 === 1 || k % 5 === 3;
   box(w, h, .3, B.plaster, 0, h / 2, -.15, g, false);
-  const inner = plane(w - .6, h - 1.4, basic({ map:shopInterior(k, k % 3 !== 1), toneMapped:true }), 0, (h - 1.4) / 2 + .02, -.9, 0, g);
-  inner.material.color.setScalar(.85);
-  const gl = plane(w - .6, h - 1.4, B.glass, 0, (h - 1.4) / 2 + .02, .02, 0, g); gl.renderOrder = 2;
-  for (let i = 0; i <= 3; i++) box(.05, h - 1.4, .06, B.steel, -(w - .6) / 2 + i * (w - .6) / 3, (h - 1.4) / 2, .04, g, false);
-  box(w - .5, .06, .08, B.steel, 0, h - 1.38, .04, g, false);
-  box(w - .4, .9, .12, std({ color:k % 4 === 0 ? 0x2a2724 : 0xF3EFE8, roughness:.6 }), 0, h - .7, .06, g, false);
-  const s = plane(Math.min(4.2, w - 1.2), .78, basic({ map:signTex(SHOPS[k % SHOPS.length], k % 4 === 0), transparent:true, toneMapped:false }), 0, h - .7, .13, 0, g);
-  s.material.color.setScalar(k % 4 === 0 ? 1.4 : .9);
+  const gh = h - 1.5, gw = w - 1.1;
+  const inner = plane(gw, gh, basic({ map:shopInterior(k, k % 3 !== 1), toneMapped:true }), 0, gh / 2 + .02, -.9, 0, g); inner.material.color.setScalar(.95);
+  const gl = plane(gw, gh, B.glass, 0, gh / 2 + .02, .02, 0, g); gl.renderOrder = 2;
+  const mul = Math.max(2, Math.round(gw / 2.4)); for (let i = 1; i < mul; i++) box(.04, gh, .05, B.steel, -gw / 2 + i * gw / mul, gh / 2, .03, g, false);
+  // portal frame
+  box(.55, h - .1, .5, fm, -w / 2 + .275, (h - .1) / 2, .1, g, false); box(.55, h - .1, .5, fm, w / 2 - .275, (h - .1) / 2, .1, g, false);
+  box(w, 1.5, .5, fm, 0, h - .75, .1, g, false);
+  box(gw, .03, .3, B.brass, 0, gh + .015, .2, g, false);
+  const s = plane(Math.min(4.2, w - 1.6), .74, basic({ map:signTex(SHOPS[k % SHOPS.length], dark), transparent:true, toneMapped:false }), 0, h - .72, .36, 0, g);
+  s.material.color.setScalar(dark ? 1.6 : .85);
+  box(gw - .4, .02, .02, B.led, 0, gh - .05, -.3, g, false);
   return g;
 }
 function mall() {
@@ -763,6 +768,17 @@ function fasciaTex() {
     txt(x, 'SILENT NIGHT, DARKER MIND.', w / 2 + 60, h / 2 + 2, '700 24px "Space Mono"', '#9a9184', 'center', 8);
     txt(x, 'X-MAS CLUB 2026', w - 80, h / 2 + 2, '400 54px Anton', '#E6BE6E', 'right', 8); });
 }
+function sideFasciaTex() {
+  return canvasTex(1280, 116, (x, w, h) => { x.fillStyle = '#0c0b0a'; x.fillRect(0, 0, w, h); x.fillStyle = '#C9A257'; x.fillRect(0, h - 4, w, 4);
+    logoAt(x, 90, h / 2, 66, '#E6BE6E'); txt(x, 'VEXO STUDIO', 150, h / 2 + 3, '400 64px Anton', '#F1EBE1', 'left', 8); txt(x, '#CHRISTMASWITHVEXO', w - 60, h / 2 + 2, '700 26px "Space Mono"', '#E6BE6E', 'right', 6); });
+}
+function backTex() {
+  return canvasTex(2048, 760, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#16130f'); g.addColorStop(1, '#0b0a09'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#0D2418'; x.fillRect(w * .62, 0, w * .38, h);
+    logoAt(x, 300, h * .42, 300, '#E6BE6E'); txt(x, 'NO STANDARD.', 520, h * .34, '400 150px Anton', '#F1EBE1', 'left', 6); txt(x, 'JUST VEXO.', 520, h * .56, '400 150px Anton', '#E6BE6E', 'left', 6);
+    txt(x, 'SILENT NIGHT, DARKER MIND.', 525, h * .74, '700 34px "Space Mono"', '#9a9184', 'left', 8);
+    xTree(x, w * .81, h * .1, h * .62, '#EFE7D8', '#E6BE6E'); txt(x, 'SPIN & WIN · 1–31 DES', w * .81, h * .82, '400 56px Anton', '#F1EBE1', 'center', 6); txt(x, 'SETIAP BELANJA RP200RB = 1× PUTAR', w * .81, h * .9, '700 24px "Space Mono"', '#E6BE6E', 'center', 4); });
+}
 function lightboxTex() {
   return canvasTex(1024, 1024, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 50, w / 2, h / 2, w * .7); g.addColorStop(0, '#2a2117'); g.addColorStop(1, '#0d0b09'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     logoAt(x, w / 2, h * .42, w * .5, '#F0C878'); txt(x, 'VEXO', w / 2, h * .8, '400 150px Anton', '#F5EEDF', 'center', 40); });
@@ -787,7 +803,15 @@ function booth() {
   // frame: 4 posts + perimeter beams + track bars
   [[-HX + .04, HZ - .04], [HX - .04, HZ - .04], [-HX + .04, -HZ + .04], [HX - .04, -HZ + .04]].forEach(([x, z]) => box(.08, TOP - P0, .08, B.steel, x, P0 + (TOP - P0) / 2, z, G));
   box(BW, .45, .1, std({ map:fasciaTex(), emissiveMap:fasciaTex(), emissive:0xffffff, emissiveIntensity:.55, roughness:.4 }), 0, TOP - .2, HZ - .04, G);
-  box(BW, .1, .1, B.steel, 0, TOP, -HZ + .04, G); box(.1, .1, BD, B.steel, -HX + .04, TOP, 0, G); box(.1, .1, BD, B.steel, HX - .04, TOP, 0, G);
+  box(BW, .1, .1, B.steel, 0, TOP, -HZ + .04, G);
+  { const st = sideFasciaTex(); const sm = std({ map:st, emissiveMap:st, emissive:0xffffff, emissiveIntensity:.55, roughness:.4 }); [-1, 1].forEach(sd => { const f = box(.1, .45, BD, [B.steel, B.steel, B.steel, B.steel, B.steel, B.steel], sd * (HX - .04), TOP - .2, 0, G);
+      const p = plane(BD - .1, .45, sm, sd * (HX + .012), TOP - .2, 0, sd * Math.PI / 2, G); }); }
+  // platform LED glow on the mall floor + back-of-wall campaign graphic (island booth, visible from all sides)
+  [[0, HZ + .02, BW, 0], [HX + .02, 0, BD, Math.PI / 2], [-HX - .02, 0, BD, Math.PI / 2], [0, -HZ - .02, BW, 0]].forEach(([x, z, l, r]) => { const m = box(l, .012, .012, B.led, x, .02, z, G, false); m.rotation.y = r; });
+  { const bt = backTex(); const bm = std({ map:bt, emissiveMap:bt, emissive:0xffffff, emissiveIntensity:.25, roughness:.5 }); plane(BW - .3, 2.9, bm, 0, P0 + 1.55, -HZ - .005, Math.PI, G); }
+  // brass stanchions + burgundy velvet rope (queue for the spin wheel)
+  { const pts = [[-4.55, 2.85], [-3.65, 3.05], [-2.75, 3.15]]; pts.forEach(([x, z]) => { cyl(.14, .16, .03, B.brass, x, .015, z, G, 32); cyl(.022, .022, .92, B.brass, x, .48, z, G, 16); cyl(.04, .04, .05, B.brass, x, .95, z, G, 16); });
+    for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1]; const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0, .92, z0), new THREE.Vector3((x0 + x1) / 2, .72, (z0 + z1) / 2), new THREE.Vector3(x1, .92, z1)); add(new THREE.Mesh(new THREE.TubeGeometry(c, 24, .018, 10), B.velvetBurg), G); } }
   [-1.4, 1.4].forEach(x => box(.04, .04, BD, B.steel, x, TOP - .05, 0, G));
   box(.04, .04, BW, B.steel, 0, TOP - .05, .4, G).rotation.y = Math.PI / 2;
   // back wall: fluted charcoal with brass reveals + side return wall (right)
@@ -845,9 +869,9 @@ function booth() {
   xTree3D(G, 2.6, 1.7);
   const dec = new THREE.Mesh(new THREE.CircleGeometry(.62, 64), basic({ map:decalTex(), transparent:true, toneMapped:true })); dec.rotation.x = -Math.PI / 2; dec.position.set(2.75, .004, 3.3); dec.material.color.setScalar(.9); G.add(dec);
   // garland + warm lights along the front beam and sides
-  garland(G, new THREE.Vector3(-HX, TOP + .06, HZ), new THREE.Vector3(HX, TOP + .06, HZ), 5);
-  garland(G, new THREE.Vector3(-HX, TOP + .06, HZ), new THREE.Vector3(-HX, TOP + .06, -HZ), 3);
-  garland(G, new THREE.Vector3(HX, TOP + .06, HZ), new THREE.Vector3(HX, TOP + .06, -HZ), 3);
+  garland(G, new THREE.Vector3(-HX, TOP + .12, HZ - .02), new THREE.Vector3(HX, TOP + .12, HZ - .02), 5);
+  garland(G, new THREE.Vector3(-HX, TOP + .12, HZ), new THREE.Vector3(-HX, TOP + .12, -HZ), 3);
+  garland(G, new THREE.Vector3(HX, TOP + .12, HZ), new THREE.Vector3(HX, TOP + .12, -HZ), 3);
   // totems outside the booth
   [['spin', -4.75, 3.15, .25], ['hash', 4.75, 3.15, -.25]].forEach(([k, x, z, ry]) => { const t = new THREE.Group(); t.position.set(x, 0, z); t.rotation.y = ry; G.add(t);
     box(.66, .04, .4, B.steel, 0, .02, 0, t); box(.62, 1.66, .06, B.steel, 0, .89, 0, t);
@@ -943,7 +967,7 @@ function xTree3D(G, x, z) {
   plane(1.2, .1, std({ map:pl, roughness:.4 }), 0, .08, .352, 0, T);
 }
 function garland(G, a, b, swags) {
-  const pts = []; for (let i = 0; i <= 120; i++) { const t = i / 120, p = new THREE.Vector3().lerpVectors(a, b, t); p.y -= .18 * Math.abs(Math.sin(swags * Math.PI * t)); pts.push(p); }
+  const pts = []; for (let i = 0; i <= 120; i++) { const t = i / 120, p = new THREE.Vector3().lerpVectors(a, b, t); p.y -= .07 * Math.abs(Math.sin(swags * Math.PI * t)); pts.push(p); }
   const c = new THREE.CatmullRomCurve3(pts), len = a.distanceTo(b);
   const needleN = Math.round(len * 520), nm = new THREE.InstancedMesh(new THREE.ConeGeometry(.012, .09, 4), std({ color:0x153a24, roughness:.85 }), needleN);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), col = new THREE.Color();
@@ -1033,7 +1057,7 @@ controls.enableDamping = true; controls.dampingFactor = .07; controls.maxPolarAn
 const VIEWS = {
   overview:[[7.6, 4.6, 10.4], [0, 1.2, -.2]], front:[[0, 1.65, 9.2], [0, 1.5, 0]], mall:[[-6.5, 7.3, 13.5], [0, 1, -1]], top:[[0, 10.2, .6], [0, 0, .2]],
   tree:[[1.0, 1.55, 6.6], [2.6, 1.35, 1.7]], wheel:[[-2.0, 1.5, 4.6], [-3.05, 1.25, 1.72]], counter:[[.3, 1.75, 1.7], [2.6, 1.25, -1.2]], rail:[[.4, 1.7, 3.1], [-2.8, 1.2, -.2]],
-  table:[[1.2, 1.9, 2.6], [-.2, .95, .55]], wall:[[0, 1.7, 2.6], [0, 1.8, -2.4]],
+  table:[[1.2, 1.9, 2.6], [-.2, .95, .55]], wall:[[0, 1.7, 2.6], [0, 1.8, -2.4]], back:[[-5.2, 2.4, -10.5], [0, 1.5, -2.5]],
 };
 let fly = null;
 function flyTo(name, instant) { const [p, t] = VIEWS[name]; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.view === name)));
