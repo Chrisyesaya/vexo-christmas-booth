@@ -89,7 +89,7 @@ td:last-child{text-align:right;color:var(--gold)}
     <section>
       <h2><small>X-Tree Circle</small>#ChristmasWithVEXO</h2>
       <ol>
-        <li>Foto bareng X-Tree di booth VEXO, pakai atau pegang produk VEXO.</li>
+        <li>Selfie di depan pohon natal booth VEXO, pakai atau pegang produk VEXO.</li>
         <li>Upload ke Instagram dengan <b>#ChristmasWithVEXO</b>.</li>
         <li>Tag akun Instagram VEXO dan 3 teman.</li>
       </ol>
@@ -127,12 +127,13 @@ td:last-child{text-align:right;color:var(--gold)}
     <section>
       <h2><small>Denah</small>Zonasi booth</h2>
       <ul>
-        <li><b>Depan kanan:</b> X-Tree dan photo spot #ChristmasWithVEXO.</li>
-        <li><b>Depan kiri:</b> spin wheel Spin &amp; Win dan totem aturan main.</li>
-        <li><b>Tengah:</b> meja display kayu: kaos lipat, mug, topi, ganci, hampers.</li>
-        <li><b>Kiri:</b> dua rail kaos oversize, fitting room di belakang.</li>
-        <li><b>Belakang:</b> lightbox logo VEXO, face-out kaos, rak mug dan topi.</li>
-        <li><b>Kanan belakang:</b> kasir + QRIS dengan paper bag VEXO.</li>
+        <li><b>Depan:</b> display outfit VEXO (kiri), pohon natal (kanan). Di luar booth ada 2 papan tiang: Spin &amp; Win dan #ChristmasWithVEXO.</li>
+        <li><b>Tengah:</b> meja display kaos lipat &amp; new drop, pengunjung memutarinya (loop).</li>
+        <li><b>Samping kiri:</b> 2 rail besi: outerwear (hoodie) dan kaos grafis.</li>
+        <li><b>Belakang:</b> face-out kaos &amp; hoodie, rak dinding mug, topi &amp; stok kaos, signage VEXO STUDIO, marquee VEXO di atas.</li>
+        <li><b>Kanan belakang:</b> kasir + QRIS dengan spin wheel tepat di sampingnya, pegboard aksesori, poster hadiah Spin &amp; Win.</li>
+        <li><b>Kanan tengah:</b> banner #ChristmasWithVEXO + selfie spot di depan pohon natal.</li>
+        <li><b>Kiri belakang:</b> fitting room bertirai merah.</li>
       </ul>
     </section>
   </aside>
@@ -143,12 +144,12 @@ td:last-child{text-align:right;color:var(--gold)}
       <button class="chip" data-view="front" aria-pressed="false">Tampak depan</button>
       <button class="chip" data-view="mall" aria-pressed="false">Dari lantai 2</button>
       <button class="chip" data-view="top" aria-pressed="false">Denah</button>
-      <button class="chip" data-view="tree" aria-pressed="false">X-Tree &amp; selfie</button>
+      <button class="chip" data-view="tree" aria-pressed="false">Pohon natal &amp; selfie</button>
       <button class="chip" data-view="wheel" aria-pressed="false">Spin &amp; Win</button>
       <button class="chip" data-view="counter" aria-pressed="false">Kasir</button>
       <button class="chip" data-view="rail" aria-pressed="false">Rail kaos</button>
       <button class="chip" data-view="table" aria-pressed="false">Meja display</button>
-      <button class="chip" data-view="wall" aria-pressed="false">Dinding logo</button>
+      <button class="chip" data-view="wall" aria-pressed="false">Dinding belakang</button>
       <button class="chip" data-view="back" aria-pressed="false">Tampak belakang</button>
     </div>
   </div>
@@ -353,7 +354,7 @@ const capSpin = () => cap({ crown:'#5E0F1C', under:0x3E0A12, thread:'#D9B266', s
 const capCircle = () => cap({ tree:true, crown:'#0D2418', under:0x08180F, thread:'#E6C67C', side:'#CHRISTMASWITHVEXO', back:'1 OF 3 · X-TREE', underBrim:'#5E0F1C', underText:'X-TREE CIRCLE · 25.12.26', underInk:'#F1EBE1' });
 
 /* ---------------------------------------------------------------- TEE */
-function teeOutline(neckDepth) { // oversize fit: drop shoulder, boxy body, wide sleeves to elbow
+function teeOutline(neckDepth) { if (HOODIE) return hoodieOutline(neckDepth); // oversize fit: drop shoulder, boxy body, wide sleeves to elbow
   const s = new THREE.Shape(); s.moveTo(-.2, .8);
   s.quadraticCurveTo(0, .8 - neckDepth * 2, .2, .8);
   s.lineTo(.6, .73); s.quadraticCurveTo(.68, .7, .72, .64); s.lineTo(1.03, .3); s.quadraticCurveTo(.94, .13, .81, -.01); s.lineTo(.66, .14);
@@ -371,7 +372,7 @@ function teePanel(P, side, N = TEE_N) {
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
     let x = TX0 + (TX1 - TX0) * i / nx, y = TY0 + (TY1 - TY0) * j / ny; const inside = inPoly(P, x, y);
     let [d, bx, by] = nearest(P, x, y); if (!inside) { x = bx; y = by; d = 0; }
-    const sleeve = Math.min(Math.max((Math.abs(x) - .64) / .12, 0), 1) * (y > -.05 ? 1 : 0);
+    const sleeve = Math.min(Math.max((Math.abs(x) - .64) / .12, 0), 1) * (y > (HOODIE ? -.75 : -.05) ? 1 : 0);
     const Tb = .14 + .02 * Math.exp(-(((y - .25) * 2.2) ** 2)), T = Tb + (.12 - Tb) * sleeve, D = .26 + (.17 - .26) * sleeve, t = Math.min(d / D, 1);
     const prof = Math.sqrt(1 - (1 - t) ** 2), z = side * (T * prof + fold(x, y) * t * (side > 0 ? 1 : .6));
     V.push(x, y, z); UV.push(side > 0 ? (x - TX0) / (TX1 - TX0) : 1 - (x - TX0) / (TX1 - TX0), (y - TY0) / (TY1 - TY0)); ins.push(inside);
@@ -809,76 +810,72 @@ function booth() {
   // platform LED glow on the mall floor + back-of-wall campaign graphic (island booth, visible from all sides)
   [[0, HZ + .02, BW, 0], [HX + .02, 0, BD, Math.PI / 2], [-HX - .02, 0, BD, Math.PI / 2], [0, -HZ - .02, BW, 0]].forEach(([x, z, l, r]) => { const m = box(l, .012, .012, B.led, x, .02, z, G, false); m.rotation.y = r; });
   { const bt = backTex(); const bm = std({ map:bt, emissiveMap:bt, emissive:0xffffff, emissiveIntensity:.25, roughness:.5 }); plane(BW - .3, 2.9, bm, 0, P0 + 1.55, -HZ - .005, Math.PI, G); }
-  // brass stanchions + burgundy velvet rope (queue for the spin wheel)
-  { const pts = [[-4.55, 2.85], [-3.65, 3.05], [-2.75, 3.15]]; pts.forEach(([x, z]) => { cyl(.14, .16, .03, B.brass, x, .015, z, G, 32); cyl(.022, .022, .92, B.brass, x, .48, z, G, 16); cyl(.04, .04, .05, B.brass, x, .95, z, G, 16); });
-    for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1]; const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0, .92, z0), new THREE.Vector3((x0 + x1) / 2, .72, (z0 + z1) / 2), new THREE.Vector3(x1, .92, z1)); add(new THREE.Mesh(new THREE.TubeGeometry(c, 24, .018, 10), B.velvetBurg), G); } }
   [-1.4, 1.4].forEach(x => box(.04, .04, BD, B.steel, x, TOP - .05, 0, G));
   box(.04, .04, BW, B.steel, 0, TOP - .05, .4, G).rotation.y = Math.PI / 2;
-  // back wall: fluted charcoal with brass reveals + side return wall (right)
+  // ===== layout follows the VEXO booth floor plan (denah) =====
+  // back wall (fluted charcoal) + right return wall
   const WH = 3.05;
   box(BW, WH, .14, B.fluted, 0, P0 + WH / 2, -HZ + .07, G);
-  [-1.45, 1.45].forEach(x => box(.02, WH, .02, B.brass, x, P0 + WH / 2, -HZ + .15, G));
-  box(.14, WH, 2.6, B.fluted, HX - .07, P0 + WH / 2, -HZ + 1.3, G);
-  // centre lightbox niche
-  const lb = plane(1.7, 1.7, basic({ map:lightboxTex(), toneMapped:true }), 0, 1.95, -HZ + .155, 0, G); lb.material.color.setScalar(1.25);
-  [[0, 2.82, 1.8, .03], [0, 1.08, 1.8, .03]].forEach(([x, y, w, h]) => box(w, h, .05, B.brass, x, y, -HZ + .17, G)); [[-.9], [.9]].forEach(([x]) => box(.03, 1.77, .05, B.brass, x, 1.95, -HZ + .17, G));
-  box(1.9, .05, .35, B.oak, 0, .78, -HZ + .32, G); // ledge under lightbox w/ hampers
-  [-.55, 0, .55].forEach((x, i) => { const h = proto('hampers', () => fitWidth(hampers(), .34)); h.position.set(x, .805, -HZ + .32); h.rotation.y = (i - 1) * .2; G.add(h); });
-  box(1.9, .05, .35, B.oak, 0, .4, -HZ + .32, G);
-  [-.6, -.2, .2, .6].forEach((x, i) => { const bg = shoppingBag(); bg.position.set(x, .425, -HZ + .32); bg.rotation.y = (i - 1.5) * .15; G.add(bg); });
-  // left back: face-out tees on two arms
-  [[-1.78, 2.2, ['black']], [-1.78, 1.12, ['lucky']]].forEach(([cx, y, kinds]) => {
-    box(.04, .04, .32, B.brass, cx, y + .06, -HZ + .3, G);
-    kinds.forEach((k, i) => { const gm = garmentOnHanger(k); gm.position.set(cx, y, -HZ + .32); G.add(gm); });
+  box(.14, WH, 3.1, B.fluted, HX - .07, P0 + WH / 2, -HZ + 1.55, G);
+  // BELAKANG KIRI: fitting room with red velvet curtain
+  fittingRoom(G, -3.4, -1.9);
+  // BELAKANG: face-out tees (top) + hoodies (bottom)
+  [[-2.47, 2.12, 'tee', 'black'], [-1.71, 2.12, 'tee', 'lucky'], [-2.47, 1.12, 'hoodie', 'burg'], [-1.71, 1.12, 'hoodie', 'pine']].forEach(([x, y, t, k]) => {
+    box(.035, .035, .3, B.brass, x, y + .06, -HZ + .29, G); const gm = t === 'tee' ? garmentOnHanger(k) : hoodieOnHanger(k); gm.position.set(x, y, -HZ + .32); G.add(gm); });
+  // BELAKANG TENGAH: wall shelving (mugs, caps, stock tees) + hampers, VEXO STUDIO signage above
+  const SX = -.15, SW = 1.9;
+  [-SW / 2, SW / 2].forEach(dx => box(.04, 2.0, .34, B.oak, SX + dx, P0 + 1.0, -HZ + .31, G));
+  [.5, 1.0, 1.5, 2.0].forEach((y, si) => { box(SW, .035, .34, B.oak, SX, P0 + y, -HZ + .31, G); box(SW - .06, .008, .008, B.led, SX, P0 + y - .022, -HZ + .46, G, false);
+    if (si === 0) [-.62, 0, .62].forEach((dx, i) => { const h = proto('hampers', () => fitWidth(hampers(), .36)); h.position.set(SX + dx, P0 + y + .018, -HZ + .32); h.rotation.y = (i - 1) * .15; G.add(h); });
+    if (si === 1) ['mugVIP', 'mugLucky', 'mugSpin', 'mugVIP', 'mugSpin', 'mugLucky'].forEach((k, i) => { const m = merch(k, .1); m.position.set(SX - .72 + i * .29, P0 + y + .018, -HZ + .32); m.rotation.y = -.7; G.add(m); });
+    if (si === 2) ['capVIP', 'capLucky', 'capSpin', 'capCircle'].forEach((k, i) => { cyl(.012, .03, .12, B.steel, SX - .66 + i * .44, P0 + y + .078, -HZ + .32, G, 12); const c = merch(k, .17); c.position.set(SX - .66 + i * .44, P0 + y + .14, -HZ + .32); c.rotation.y = .25; G.add(c); });
+    if (si === 3) for (let i = 0; i < 5; i++) { const st = foldedStack(['black', 'cream', 'burg', 'circle', 'lucky'][i], 5); st.position.set(SX - .72 + i * .36, P0 + y + .018, -HZ + .32); G.add(st); }
   });
-  // right back: oak shelves with mugs + caps
-  const shelfX = 2.6;
-  [.95, 1.55, 2.15, 2.75].forEach((y, si) => { box(2.1, .04, .34, B.oak, shelfX, y, -HZ + .32, G); box(2.1, .01, .01, B.led, shelfX, y - .025, -HZ + .46, G, false);
-    if (si === 0) [['mugVIP'], ['mugLucky'], ['mugSpin'], ['mugVIP'], ['mugSpin'], ['mugLucky']].forEach(([k], i) => { const m = merch(k, .1); m.position.set(shelfX - .85 + i * .34, y + .02, -HZ + .32); m.rotation.y = -.6; G.add(m); });
-    if (si === 1 || si === 2) ['capVIP', 'capLucky', 'capSpin', 'capCircle'].forEach((k, i) => { const stand = cyl(.012, .03, .14, B.steel, shelfX - .78 + i * .52, y + .09, -HZ + .32, G, 12); const c = merch(k, .19); c.position.set(shelfX - .78 + i * .52, y + .16, -HZ + .32); c.rotation.y = .2 + (si === 2 ? .3 : 0); G.add(c); });
-    if (si === 3) for (let i = 0; i < 5; i++) { const st = foldedStack(['black', 'cream', 'burg', 'circle', 'lucky'][i], 4); st.position.set(shelfX - .82 + i * .41, y + .02, -HZ + .32); G.add(st); }
-  });
-  // right return wall (inner face): backlit campaign poster + keychain hooks
-  { const pt = canvasTex(700, 1000, (x, w, h) => { x.fillStyle = '#0D2418'; x.fillRect(0, 0, w, h); x.strokeStyle = '#C9A257'; x.lineWidth = 4; x.strokeRect(22, 22, w - 44, h - 44);
-      txt(x, 'X-MAS CLUB', w / 2, 120, '400 118px Anton', '#F1EBE1', 'center', 6); txt(x, '2026', w / 2, 225, '400 86px Anton', '#E6BE6E', 'center', 14);
-      xTree(x, w / 2, 300, 470, '#EFE7D8', '#E6BE6E'); txt(x, 'SILENT NIGHT, DARKER MIND.', w / 2, 830, '700 26px "Space Mono"', '#E6BE6E', 'center', 6); txt(x, '#CHRISTMASWITHVEXO', w / 2, 900, '700 26px "Space Mono"', '#F1EBE1', 'center', 6); });
-    const pm = std({ map:pt, emissiveMap:pt, emissive:0xffffff, emissiveIntensity:.3, roughness:.5 });
-    const fr = new THREE.Group(); fr.position.set(HX - .145, 1.85, -1.55); fr.rotation.y = -Math.PI / 2; G.add(fr);
-    box(1.0, 1.42, .04, B.brass, 0, 0, -.01, fr); plane(.94, 1.34, pm, 0, 0, .012, 0, fr);
-    box(.9, .025, .025, B.brass, 0, -1.0, .12, fr);
-    [['keyLucky', -.3], ['keySpin', -.1], ['keyLucky', .1], ['keySpin', .3]].forEach(([k, px]) => { cyl(.004, .004, .1, B.chrome, px, -1.0, .07, fr, 6).rotation.x = Math.PI / 2; const kk = merch(k, .11); kk.position.set(px, -1.12, .12); fr.add(kk); }); }
-  // left rails (garments hang along the rail, faces toward +z)
-  [-3.35, -2.25].forEach((rx, ri) => {
-    const z0 = -.85, z1 = 1.0; box(.025, .025, z1 - z0 + .1, B.brass, rx, 1.62, (z0 + z1) / 2, G);
-    [z0 - .05, z1 + .05].forEach(z => { box(.04, 1.6, .04, B.steel, rx, P0 + .8, z, G); box(.45, .03, .06, B.steel, rx, P0 + .015, z, G); });
-    const kinds = ri ? ['black', 'burg', 'black', 'cream', 'burg', 'black', 'bone', 'black'] : ['cream', 'lucky', 'bone', 'cream', 'circle', 'lucky', 'bone', 'cream'];
-    kinds.forEach((k, i) => { const gm = garmentOnHanger(k); gm.position.set(rx, 1.63, z0 + .08 + i * .25); gm.rotation.y = (rnd() - .5) * .1; G.add(gm); });
-  });
-  // fitting room (back-left corner)
-  fittingRoom(G, -3.25, -1.7);
-  // centre display table
-  displayTable(G, -.2, .55);
-  // garment display stands (ghost form) front-left
-  [['circle', -1.75, 2.05, -.15]].forEach(([k, x, z, ry]) => { const st = new THREE.Group(); st.position.set(x, P0, z); st.rotation.y = ry; G.add(st);
-    cyl(.18, .2, .025, B.steel, 0, .012, 0, st, 40); cyl(.012, .012, 1.45, B.chrome, 0, .74, 0, st, 12); box(.48, .02, .02, B.chrome, 0, 1.47, 0, st);
-    const t = teeProto(k); t.position.y = 1.62; st.add(t); });
-  // cashier + spin wheel (back-right)
-  cashier(G, 2.4, -1.05);
-  const wh = fitH(wheel(), 1.85); wh.position.set(-3.05, P0, 1.72); wh.rotation.y = .55; G.add(wh); G.userData.wheel = wh;
-  // X-Tree + photo spot (front-right)
-  xTree3D(G, 2.6, 1.7);
-  const dec = new THREE.Mesh(new THREE.CircleGeometry(.62, 64), basic({ map:decalTex(), transparent:true, toneMapped:true })); dec.rotation.x = -Math.PI / 2; dec.position.set(2.75, .004, 3.3); dec.material.color.setScalar(.9); G.add(dec);
+  { const st = signStudioTex(); const sg = plane(2.1, .52, std({ map:st, emissiveMap:st, emissive:0xffffff, emissiveIntensity:.9, roughness:.4 }), SX, P0 + 2.55, -HZ + .145, 0, G); box(2.18, .6, .03, B.brass, SX, P0 + 2.55, -HZ + .13, G); }
+  // marquee VEXO on top of the back wall
+  marquee(G, SX, TOP + .05, -HZ + .08);
+  // KANAN BELAKANG: spin wheel right next to the cashier, pegboard behind cashier
+  const wh = fitH(wheel(), 1.72); wh.position.set(1.5, P0, -1.62); wh.rotation.y = .12; G.add(wh); G.userData.wheel = wh;
+  cashier(G, 2.95, -1.55);
+  pegboard(G, 2.95, -HZ + .145);
+  // KANAN (dinding dalam): Spin & Win prize poster + #christmaswithvexo banner
+  { const pt = prizeTex(); const pm = std({ map:pt, emissiveMap:pt, emissive:0xffffff, emissiveIntensity:.3, roughness:.5 });
+    const fr = new THREE.Group(); fr.position.set(HX - .145, 1.98, -1.75); fr.rotation.y = -Math.PI / 2; G.add(fr); box(.86, 1.16, .035, B.brass, 0, 0, -.01, fr); plane(.8, 1.1, pm, 0, 0, .01, 0, fr);
+    const bt = bannerTex(); const bn = new THREE.Group(); bn.position.set(HX - .145, 1.6, -.2); bn.rotation.y = -Math.PI / 2; G.add(bn);
+    cyl(.012, .012, 1.06, B.brass, 0, 1.1, .04, bn, 12).rotation.z = Math.PI / 2;
+    const geo = new THREE.PlaneGeometry(.96, 2.1, 30, 4), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * .008 + .03); geo.computeVertexNormals();
+    add(new THREE.Mesh(geo, std({ map:bt, roughness:.85, emissiveMap:bt, emissive:0xffffff, emissiveIntensity:.12 })), bn, true, true).position.y = .02; }
+  // TENGAH: display table (loop circulation)
+  displayTable(G, -.25, .3);
+  // SAMPING KIRI: 2 iron rails, outerwear (hoodies) + graphic tees
+  [[-3.52, -1.2, 1.2, 'hoodie', ['black', 'pine', 'burg', 'cream', 'black', 'burg', 'pine', 'black', 'cream']], [-2.6, -1.0, 1.0, 'tee', ['cream', 'lucky', 'black', 'circle', 'bone', 'burg', 'cream', 'black']]].forEach(([rx, z0, z1, type, kinds]) => {
+    box(.025, .025, z1 - z0 + .1, B.steel, rx, 1.66, (z0 + z1) / 2, G);
+    [z0 - .05, z1 + .05].forEach(z => { box(.035, 1.62, .035, B.steel, rx, P0 + .81, z, G); box(.42, .03, .06, B.steel, rx, P0 + .015, z, G); });
+    const stp = (z1 - z0 - .12) / (kinds.length - 1);
+    kinds.forEach((k, i) => { const gm = type === 'tee' ? garmentOnHanger(k) : hoodieOnHanger(k); gm.position.set(rx, 1.67, z0 + .06 + i * stp); gm.rotation.y = (rnd() - .5) * .1; G.add(gm); });
+    const tag = canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#0f0e0c'; x.fillRect(0, 0, w, h); txt(x, type === 'tee' ? 'KAOS GRAFIS' : 'OUTERWEAR', w / 2, 44, '400 40px Anton', '#F1EBE1', 'center', 4); txt(x, type === 'tee' ? 'RP150–200RB' : 'RP250–300RB', w / 2, 92, '700 22px "Space Mono"', '#E6BE6E', 'center', 4); });
+    const tg = new THREE.Group(); tg.position.set(rx, P0, z1 + .22); G.add(tg); cyl(.01, .01, 1.05, B.steel, 0, .52, 0, tg, 8); cyl(.1, .1, .015, B.steel, 0, .008, 0, tg, 24);
+    rbox(.3, .15, .012, .004, B.brass, 0, 1.1, 0, tg); plane(.28, .135, basic({ map:tag }), 0, 1.1, .007, 0, tg); });
+  // DEPAN KIRI: two display forms wearing a VEXO outfit (hoodie + cap, tee + cap)
+  [['hoodie', 'black', 'capVIP', -3.15, 1.95, .22], ['tee', 'circle', 'capCircle', -2.25, 2.0, -.22]].forEach(([t, k, cap, x, z, ry]) => { const st = new THREE.Group(); st.position.set(x, P0, z); st.rotation.y = ry; G.add(st);
+    cyl(.2, .22, .025, B.steel, 0, .012, 0, st, 40); cyl(.014, .014, 1.62, B.chrome, 0, .82, 0, st, 12);
+    const gm = t === 'tee' ? teeProto(k) : hoodieProto(k); gm.position.y = 1.62; st.add(gm);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.1, 24, 18), std({ color:0x1a1918, roughness:.35, metalness:.2 })); head.scale.set(.9, 1.1, .95); head.position.y = 1.78; head.castShadow = true; st.add(head);
+    const c = merch(cap, .19); c.scale.multiplyScalar(1.1); c.position.set(0, 1.79, .01); c.rotation.y = -.15; st.add(c); });
+  // DEPAN KANAN: realistic Christmas tree with VEXO ornaments + gifts; selfie spot in front of it
+  christmasTree(G, 2.95, 1.45);
+  const dec = new THREE.Mesh(new THREE.CircleGeometry(.62, 64), basic({ map:decalTex(), transparent:true, toneMapped:true })); dec.rotation.x = -Math.PI / 2; dec.position.set(2.95, .004, 3.25); dec.material.color.setScalar(.9); G.add(dec);
   // garland + warm lights along the front beam and sides
   garland(G, new THREE.Vector3(-HX, TOP + .12, HZ - .02), new THREE.Vector3(HX, TOP + .12, HZ - .02), 5);
   garland(G, new THREE.Vector3(-HX, TOP + .12, HZ), new THREE.Vector3(-HX, TOP + .12, -HZ), 3);
   garland(G, new THREE.Vector3(HX, TOP + .12, HZ), new THREE.Vector3(HX, TOP + .12, -HZ), 3);
-  // totems outside the booth
+  // LUAR BOOTH: 2 small pole signs, Spin & Win (left) and #christmaswithvexo (right)
   [['spin', -4.75, 3.15, .25], ['hash', 4.75, 3.15, -.25]].forEach(([k, x, z, ry]) => { const t = new THREE.Group(); t.position.set(x, 0, z); t.rotation.y = ry; G.add(t);
     box(.66, .04, .4, B.steel, 0, .02, 0, t); box(.62, 1.66, .06, B.steel, 0, .89, 0, t);
     const p = plane(.58, 1.55, std({ map:totemTex(k), roughness:.5, emissiveMap:totemTex(k), emissive:0xffffff, emissiveIntensity:.18 }), 0, .9, .032, 0, t); });
   // track spotlights
-  const SP = [[-1.4, 1.6, [-3, 1.2, -.2]], [-1.4, -.6, [-2.75, 1.6, -2.4]], [-1.4, 2.2, [-3.0, 1.3, 1.7]], [1.4, 1.8, [2.5, 1.2, 1.5]], [1.4, -.4, [2.6, 1.6, -2.3]], [-.6, 1.4, [-1.75, 1.3, 2.05]], [-1.4, .4, [-.2, .95, .55]], [1.4, -1.6, [2.4, 1.1, -1.05]], [0, -1.4, [0, 1.9, -2.4]]];
-  SP.forEach(([x, z, t], i) => spot(G, x, z, new THREE.Vector3(...t), i < 3 || i === 6));
+  const SP = [[-1.4, .2, [-3.4, 1.2, 0]], [-1.4, -1.2, [-2.1, 1.6, -2.4]], [-1.4, 2.2, [-2.7, 1.3, 2.0]], [1.4, 2.0, [2.95, 1.2, 1.45]], [1.4, -.6, [2.95, 1.6, -2.3]], [0, -1.0, [1.5, 1.3, -1.6]], [-1.4, 1.0, [-.25, .95, .3]], [0, -.6, [-.15, 1.6, -2.3]], [1.4, .6, [3.8, 1.7, -1.0]]];
+  SP.forEach(([x, z, t], i) => spot(G, x, z, new THREE.Vector3(...t), i < 3 || i === 3 || i === 6));
   return G;
 }
 function fitWidth(o, w) { const b = new THREE.Box3().setFromObject(o); o.scale.multiplyScalar(w / (b.max.x - b.min.x)); o.updateMatrixWorld(true); return ground(o); }
@@ -915,7 +912,7 @@ function displayTable(G, x, z) {
   const sign = rbox(.22, .12, .015, .004, B.brass, .1, .95, .38, T); sign.rotation.x = -.35;
 }
 function cashier(G, x, z) {
-  const C = new THREE.Group(); C.position.set(x, P0, z); C.rotation.y = -.15; G.add(C);
+  const C = new THREE.Group(); C.position.set(x, P0, z); C.rotation.y = 0; G.add(C);
   rbox(1.7, 1.02, .62, .01, B.fluted, 0, .51, 0, C);
   rbox(1.8, .05, .7, .01, B.oak, 0, 1.045, 0, C);
   box(1.72, .014, .64, B.brass, 0, .02, 0, C);
@@ -987,6 +984,120 @@ function spot(G, x, z, target, shadow) {
   if (shadow) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -.0004; sp.shadow.normalBias = .02; sp.shadow.radius = 4; }
 }
 
+
+/* ---------------------------------------------------------------- hoodie (outerwear) */
+let HOODIE = false;
+function hoodieOutline(neckDepth) { // long sleeves hanging down, kangaroo body
+  const s = new THREE.Shape(); s.moveTo(-.2, .8); s.quadraticCurveTo(0, .8 - neckDepth * 2, .2, .8);
+  s.lineTo(.58, .74); s.quadraticCurveTo(.7, .7, .74, .58); s.lineTo(.99, -.5); s.quadraticCurveTo(.97, -.62, .9, -.66); s.lineTo(.8, -.62); s.lineTo(.67, .1);
+  s.quadraticCurveTo(.64, -.4, .62, -.9); s.quadraticCurveTo(0, -.94, -.62, -.9); s.quadraticCurveTo(-.64, -.4, -.67, .1);
+  s.lineTo(-.8, -.62); s.lineTo(-.9, -.66); s.quadraticCurveTo(-.97, -.62, -.99, -.5); s.lineTo(-.74, .58); s.quadraticCurveTo(-.7, .7, -.58, .74); s.closePath();
+  return s.getPoints(40).map(p => [p.x, p.y]);
+}
+function hoodieVariant(kind) {
+  const V = { black:['#161514', 0x161514, 0x0f0f0f, '#D4AE63'], burg:['#4A0C17', 0x4A0C17, 0x3a0912, '#E9C27A'], pine:['#0F2A1C', 0x0F2A1C, 0x0b2116, '#EFE7D8'], cream:['#E3D9C6', 0xE3D9C6, 0xd3c8b2, '#141312'] }[kind];
+  HOODIE = true;
+  const w = tee({ color:V[1], hex:V[0], rib:V[2],
+    front:({ P, both, ink, s, W, H }) => { both((x, c) => { const [a, b] = P(-.38, -.28), [c2, d] = P(.38, -.66); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 3; x.setLineDash([7, 5]); x.beginPath(); x.moveTo(a + 30, b); x.lineTo(c2 - 30, b); x.lineTo(c2, d); x.lineTo(a, d); x.closePath(); x.stroke(); x.setLineDash([]);
+        x.fillStyle = 'rgba(0,0,0,.16)'; [[-.6, -.84, .6, -.92], [-.99, -.52, -.8, -.66], [.8, -.52, .99, -.66]].forEach(([x0, y0, x1, y1]) => { const [p0, q0] = P(x0, y0), [p1, q1] = P(x1, y1); x.fillRect(Math.min(p0, p1), Math.min(q0, q1), Math.abs(p1 - p0), Math.abs(q1 - q0)); }); }, { c:'#000', mr:'rgb(0,250,0)' });
+      const k = ink(V[3], .5, kind === 'black' || kind === 'burg' ? 1 : 0); both((x, c) => { const [px, py] = P(0, .3); logoAt(x, px, py, .16 * s, c); txt(x, 'VEXO STUDIO', px, py + .14 * s, `400 ${.06 * s}px Anton`, c, 'center', 6); }, k); },
+    back:({ P, both, ink, s }) => { const k = ink(V[3], .55, 0), [cx, top] = P(0, .45); both((x, c) => { txt(x, 'SILENT NIGHT,', cx, top + .08 * s, `400 ${.11 * s}px Anton`, c, 'center', 4); txt(x, 'DARKER MIND.', cx, top + .21 * s, `400 ${.11 * s}px Anton`, c, 'center', 4); txt(x, 'X-MAS CLUB 2026', cx, top + .32 * s, `700 ${.025 * s}px "Space Mono"`, c, 'center', 6); }, k); } });
+  HOODIE = false;
+  const g = w.children[0], fab = std({ color:V[1], roughness:.95, bumpMap:KNIT, bumpScale:1.2 });
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(.27, 32, 20, 0, Math.PI * 2, 0, Math.PI * .55), fab); hood.scale.set(1, .62, .5); hood.rotation.x = -1.75; hood.position.set(0, .66, -.13); hood.castShadow = true; g.add(hood);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(.2, .045, 12, 40, Math.PI * 1.1), fab); rim.rotation.set(-1.25, 0, Math.PI * -.05); rim.position.set(0, .79, -.02); g.add(rim);
+  const cord = std({ color:kind === 'cream' ? 0x2a2622 : 0xE7DFD0, roughness:.8 });
+  [-.07, .07].forEach(px => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .34, 6), cord); c.position.set(px, .56, .15); c.rotation.x = .08; g.add(c); const tip = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .04, 8), B.brass); tip.position.set(px, .38, .165); g.add(tip); });
+  return w;
+}
+function hoodieProto(kind) { return proto('hoodie-' + kind, () => { const t = hoodieVariant(kind); t.children[0].rotation.y = 0; t.position.set(0, 0, 0); t.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(t), s = .86 / (b.max.x - b.min.x); t.scale.setScalar(s); t.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(t); t.position.y -= b2.max.y - .02; const w = new THREE.Group(); w.add(t); return w; }); }
+function hoodieOnHanger(kind) { const g = new THREE.Group(); const t = hoodieProto(kind); t.position.y = -.02; g.add(t); g.add(hanger()); return g; }
+
+/* ---------------------------------------------------------------- signage, marquee, pegboard, posters */
+function signStudioTex() { return canvasTex(1024, 256, (x, w, h) => { x.fillStyle = '#0c0b0a'; x.fillRect(0, 0, w, h); logoAt(x, 110, h / 2, 130, '#F0C878'); txt(x, 'VEXO STUDIO', 215, h / 2 + 6, '400 140px Anton', '#F5EEDF', 'left', 12); }); }
+function prizeTex() { return canvasTex(700, 960, (x, w, h) => { x.fillStyle = '#4a0c17'; x.fillRect(0, 0, w, h); x.strokeStyle = '#C9A257'; x.lineWidth = 5; x.strokeRect(20, 20, w - 40, h - 40);
+  txt(x, 'HADIAH', w / 2, 110, '700 34px "Space Mono"', '#E6BE6E', 'center', 10); txt(x, 'SPIN & WIN', w / 2, 200, '400 110px Anton', '#F1EBE1', 'center', 6);
+  [['MUG VEXO', 'X-TREE EDITION'], ['GANCI VEXO', 'ENAMEL BURGUNDY'], ['VOUCHER 10%', 'BELANJA BERIKUTNYA'], ['VOUCHER 25%', 'BELANJA BERIKUTNYA'], ['VOUCHER 50%', 'GRAND PRIZE']].forEach(([a, b], i) => { const y = 330 + i * 105; x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(60, y - 42, w - 120, 86); txt(x, a, 90, y - 6, '400 50px Anton', '#F1EBE1', 'left', 4); txt(x, b, 92, y + 28, '700 18px "Space Mono"', '#E6BE6E', 'left', 4); logoAt(x, w - 110, y, 50, '#E6BE6E'); });
+  txt(x, 'TIAP RP200RB = 1× PUTAR · 1–31 DES', w / 2, 900, '700 22px "Space Mono"', '#E6BE6E', 'center', 4); }); }
+function bannerTex() { return canvasTex(480, 1050, (x, w, h) => { x.fillStyle = '#0D2418'; x.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(255,255,255,${rnd() * .025})`; x.fillRect(rnd() * w, rnd() * h, 1, 2); }
+  x.strokeStyle = '#C9A257'; x.lineWidth = 4; x.strokeRect(22, 22, w - 44, h - 44); xTree(x, w / 2, 70, 380, '#EFE7D8', '#E6BE6E');
+  txt(x, '#CHRISTMAS', w / 2, 560, '400 86px Anton', '#F1EBE1', 'center', 4); txt(x, 'WITHVEXO', w / 2, 650, '400 86px Anton', '#E6BE6E', 'center', 4);
+  txt(x, 'SELFIE DI DEPAN POHON NATAL', w / 2, 770, '700 20px "Space Mono"', '#F1EBE1', 'center', 3); txt(x, 'UPLOAD + TAG VEXO & 3 TEMAN', w / 2, 810, '700 20px "Space Mono"', '#F1EBE1', 'center', 3); txt(x, '3 PEMENANG · KAOS + TOPI', w / 2, 880, '700 22px "Space Mono"', '#E6BE6E', 'center', 3); txt(x, '25.12.26', w / 2, 960, '400 54px Anton', '#E6BE6E', 'center', 8);
+  x.fillStyle = '#C9A257'; for (let i = 0; i < 7; i++) { x.beginPath(); x.moveTo(i * w / 7, h); x.lineTo((i + .5) * w / 7, h - 26); x.lineTo((i + 1) * w / 7, h); x.fill(); } }); }
+function marquee(G, cx, y0, z) {
+  const W = 1024, H = 300, c = cnv(W, H), x = c.getContext('2d'); x.clearRect(0, 0, W, H); txt(x, 'VEXO', W / 2, H / 2 + 12, '400 300px Anton', '#fff', 'center', 40);
+  const data = x.getImageData(0, 0, W, H).data, mw = 2.6, mh = mw * H / W, M = new THREE.Group(); M.position.set(cx, y0 + mh / 2 + .02, z); G.add(M);
+  const alpha = tex(c, false); const face = std({ color:0xE9DFC9, roughness:.45, metalness:.35, alphaMap:alpha, alphaTest:.5, side:THREE.DoubleSide });
+  for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), i === 5 ? face : std({ color:0x2a2420, roughness:.6, metalness:.5, alphaMap:alpha, alphaTest:.5, side:THREE.DoubleSide })); m.position.z = -.012 * (5 - i); m.castShadow = i === 0; M.add(m); }
+  const pts = []; for (let yy = 10; yy < H; yy += 20) for (let xx = 10; xx < W; xx += 20) { const a = data[(yy * W + xx) * 4 + 3]; if (a > 200) pts.push([(xx / W - .5) * mw, (.5 - yy / H) * mh]); }
+  const bm = new THREE.InstancedMesh(new THREE.SphereGeometry(.016, 10, 8), basic({ color:0xFFD9A0 }), pts.length), m4 = new THREE.Matrix4(); pts.forEach(([px, py], i) => { m4.makeTranslation(px, py, .022); bm.setMatrixAt(i, m4); }); M.add(bm);
+  [-1, 1].forEach(sd => box(.03, .22, .03, B.steel, sd * .8, -mh / 2 - .08, -.03, M));
+}
+function pegboard(G, x, z) {
+  const P = new THREE.Group(); P.position.set(x, P0 + 1.95, z); G.add(P);
+  const pt = canvasTex(1024, 600, (c, w, h) => { c.fillStyle = '#d9cdb6'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(60,40,20,.55)'; for (let yy = 30; yy < h; yy += 40) for (let xx = 30; xx < w; xx += 40) { c.beginPath(); c.arc(xx, yy, 5, 0, 7); c.fill(); } });
+  box(1.72, 1.0, .02, B.brass, 0, 0, -.005, P); plane(1.66, .94, std({ map:pt, roughness:.8 }), 0, 0, .01, 0, P);
+  [-.6, -.2, .2, .6].forEach((px, i) => { cyl(.005, .005, .14, B.chrome, px, .22, .08, P, 6).rotation.x = Math.PI / 2; const c = merch(['capSpin', 'capVIP', 'capLucky', 'capCircle'][i], .15); c.rotation.x = Math.PI / 2 - .2; c.position.set(px, .3, .06); P.add(c); });
+  [-.7, -.5, -.3, -.1, .1, .3, .5, .7].forEach((px, i) => { cyl(.003, .003, .1, B.chrome, px, -.22, .06, P, 6).rotation.x = Math.PI / 2; const k = merch(i % 2 ? 'keySpin' : 'keyLucky', .1); k.position.set(px, -.3, .07); P.add(k); });
+  const lt = canvasTex(512, 64, (c, w, h) => { c.fillStyle = '#0f0e0c'; c.fillRect(0, 0, w, h); txt(c, 'AKSESORI · TOPI RP75RB · GANCI', w / 2, h / 2, '700 22px "Space Mono"', '#E6BE6E', 'center', 4); });
+  plane(1.0, .12, basic({ map:lt }), 0, -.42, .012, 0, P);
+}
+
+/* ---------------------------------------------------------------- realistic christmas tree */
+function sprigTex() {
+  return canvasTex(512, 256, (x, w, h) => { x.clearRect(0, 0, w, h);
+    x.strokeStyle = '#4a3420'; x.lineWidth = 6; x.beginPath(); x.moveTo(0, h / 2); x.quadraticCurveTo(w * .5, h / 2 + 6, w, h / 2 - 4); x.stroke();
+    for (let i = 0; i < 520; i++) { const t = rnd(), px = t * w, py = h / 2 + 4 * t, side = rnd() < .5 ? -1 : 1, len = (28 + rnd() * 34) * (1 - t * .45), ang = side * (.55 + rnd() * .5) - .25;
+      const g = 70 + rnd() * 60; x.strokeStyle = `rgb(${20 + rnd() * 25},${g},${35 + rnd() * 30})`; x.lineWidth = 2.2 + rnd() * 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(ang) * len * .6, py + Math.sin(ang) * len); x.stroke(); }
+    // sub-sprigs
+    for (let k = 0; k < 6; k++) { const t0 = .15 + k * .13, bx = t0 * w, by = h / 2, side = k % 2 ? -1 : 1; for (let i = 0; i < 70; i++) { const t = rnd(), px = bx + t * 90, py = by + side * t * 60, len = 14 + rnd() * 16, ang = rnd() * 6.28;
+      x.strokeStyle = `rgb(${25 + rnd() * 20},${80 + rnd() * 60},${40 + rnd() * 25})`; x.lineWidth = 2; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len); x.stroke(); } }
+  });
+}
+function christmasTree(G, x, z) {
+  const T = new THREE.Group(); T.position.set(x, P0, z); G.add(T);
+  const H = 2.55, R = .9, base = .32;
+  // skirt + stand
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.62, .7, .05, 48), B.velvetBurg); skirt.position.y = .025; add(skirt, T);
+  cyl(.06, .08, .5, std({ color:0x4a3420, roughness:.9 }), 0, .27, 0, T, 12); cyl(.045, .06, H - .4, std({ color:0x4a3420, roughness:.9 }), 0, .4 + (H - .4) / 2, 0, T, 10);
+  // sprig cards (two crossed planes), instanced
+  const st = sprigTex(); const pg = new THREE.PlaneGeometry(1, .5); pg.translate(.5, 0, 0); const pg2 = pg.clone(); pg2.rotateX(Math.PI / 2);
+  const geo = mergeGeometries([pg, pg2]);
+  const mat = std({ map:st, alphaTest:.45, side:THREE.DoubleSide, roughness:.8 });
+  const list = []; const layers = 30;
+  for (let L = 0; L < layers; L++) { const t = L / (layers - 1), y = base + t * (H - base - .25), r = R * Math.pow(1 - t, 1.05) + .08, n = Math.round(7 + r * 16);
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + L * .7 + rnd() * .3, droop = -.25 - .25 * (1 - t) + (rnd() - .5) * .15;
+      const segs = Math.max(1, Math.round(r / .3)); for (let sgm = 0; sgm < segs; sgm++) { const d0 = sgm * r / segs, len = r / segs * 1.5 + .08;
+        list.push({ a, droop, roll:rnd() * 3, y:y + Math.sin(droop) * d0, d:d0, len:len * (.85 + rnd() * .3), w:.9 + rnd() * .4 }); }
+      // inner fill sprig
+      list.push({ a:a + .3, droop:droop - .2, roll:rnd() * 3, y:y - .03, d:0, len:r * .7 + .05, w:1.1 }); } }
+  const im = new THREE.InstancedMesh(geo, mat, list.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YZX'), col = new THREE.Color();
+  list.forEach((b, i) => { e.set(b.roll, -b.a, b.droop); q.setFromEuler(e); const px = Math.cos(b.a) * b.d * Math.cos(b.droop), pz = Math.sin(b.a) * b.d * Math.cos(b.droop);
+    m4.compose(new THREE.Vector3(px, b.y, pz), q, new THREE.Vector3(b.len, b.len * b.w * .55, b.len * b.w * .55)); im.setMatrixAt(i, m4); col.setHSL(.37 + rnd() * .03, .3 + rnd() * .12, .22 + rnd() * .14); im.setColorAt(i, col); });
+  im.castShadow = true; im.receiveShadow = true; T.add(im);
+  const surf = (t, ang, k = .92) => { const y = base + t * (H - base - .25), r = (R * Math.pow(1 - t, 1.05) + .08) * k; return new THREE.Vector3(Math.cos(ang) * r, y - .08 - .1 * (1 - t), Math.sin(ang) * r); };
+  // ornaments: burgundy / gold / cream baubles + small gold X logos
+  const balls = [[0x5E0F1C, .05, .3, .1], [0xE3B25C, .045, .05, 1], [0xEFE7D8, .04, .2, 0]];
+  balls.forEach(([c, r, rough, metal], bi) => { const n = 26, bm = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 24, 16), phys({ color:c, roughness:rough * .5, metalness:metal, clearcoat:1, clearcoatRoughness:.05 }), n);
+    for (let i = 0; i < n; i++) { const t = .05 + rnd() * .82, p = surf(t, rnd() * 6.28 + bi, .9 + rnd() * .1); m4.makeTranslation(p.x, p.y, p.z); bm.setMatrixAt(i, m4); } bm.castShadow = true; T.add(bm); });
+  const xg = new THREE.ExtrudeGeometry(xShape(.06), { depth:.012, bevelEnabled:true, bevelSize:.003, bevelThickness:.003, bevelSegments:1 }); const xm = phys({ color:0xE8BA5C, metalness:1, roughness:.15, clearcoat:1 });
+  for (let i = 0; i < 18; i++) { const t = .1 + rnd() * .75, ang = rnd() * 6.28, p = surf(t, ang, .95); const m = new THREE.Mesh(xg, xm); m.position.copy(p); m.rotation.y = -ang + Math.PI / 2; m.castShadow = true; T.add(m); }
+  // warm fairy lights spiralling around the tree
+  const nl = 260, lm = new THREE.InstancedMesh(new THREE.SphereGeometry(.013, 8, 6), basic({ color:0xFFD7A0 }), nl);
+  for (let i = 0; i < nl; i++) { const t = i / nl * .93, ang = t * Math.PI * 2 * 7 + rnd() * .4, p = surf(t, ang, .86 + rnd() * .14); m4.makeTranslation(p.x, p.y + (rnd() - .5) * .05, p.z); lm.setMatrixAt(i, m4); } T.add(lm);
+  const glow = new THREE.PointLight(0xFFC98A, 2.4, 3.2, 2); glow.position.set(0, 1.2, .6); T.add(glow);
+  // gold X topper
+  const star = new THREE.Mesh(new THREE.ExtrudeGeometry(xShape(.17), { depth:.03, bevelEnabled:true, bevelSize:.008, bevelThickness:.008, bevelSegments:2 }), phys({ color:0xF0C060, metalness:1, roughness:.1, clearcoat:1, emissive:0x8a5a10, emissiveIntensity:.5 })); star.position.set(0, H + .05, -.015); add(star, T);
+  // wrapped gifts in front-left of the tree
+  const gifts = [[-.55, .55, .34, .26, .3, .3, 0x141312, 0xE3B25C], [-.15, .72, .26, .2, .26, -.2, 0x5E0F1C, 0xE3B25C], [.3, .66, .3, .34, .28, .5, 0xEFE7D8, 0x5E0F1C], [-.62, .05, .24, .18, .24, .8, 0x0D2418, 0xE3B25C], [.55, .25, .22, .16, .22, -.4, 0x141312, 0xEFE7D8]];
+  gifts.forEach(([gx, gz, w, h, d, ry, c1, c2]) => { const g = new THREE.Group(); g.position.set(gx, h / 2 + .05, gz); g.rotation.y = ry; T.add(g);
+    add(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, .01), std({ color:c1, roughness:.5 })), g); const rb = std({ color:c2, roughness:.35, metalness:c2 === 0xE3B25C ? .7 : 0 });
+    add(new THREE.Mesh(new THREE.BoxGeometry(w + .004, h + .004, .03), rb), g); add(new THREE.Mesh(new THREE.BoxGeometry(.03, h + .004, d + .004), rb), g);
+    [-1, 1].forEach(sd => { const l = new THREE.Mesh(new THREE.TorusGeometry(.035, .012, 8, 20), rb); l.position.set(sd * .03, h / 2 + .02, 0); l.rotation.set(0, Math.PI / 2, sd * .6); l.scale.set(1, 1, .5); g.add(l); }); });
+  T.userData.star = star; return T;
+}
+
 /* ---------------------------------------------------------------- scale figures (architectural style) */
 const FIG = phys({ color:0xD9D4CB, roughness:.55, clearcoat:.2, clearcoatRoughness:.6 });
 function limb(r, len, a, b, p) { // capsule from point a to point b
@@ -1013,9 +1124,10 @@ function person(x, z, ry, pose = 'stand', s = 1) {
   return P;
 }
 function people() { scene.add(PEOPLE);
-  person(3.45, 3.05, -.35, 'selfie', .96);              // selfie on the photo spot, X-Tree behind
-  person(3.0, -.3, Math.PI - .35, 'stand');             // customer at cashier
-  person(-1.0, 1.45, Math.PI - .6, 'reach', .95);      // browsing the table
+  person(3.85, 3.3, -.35, 'selfie', .96);             // selfie spot in front of the tree
+  person(2.2, -.75, Math.PI - .1, 'stand');            // customer at the cashier
+  person(1.0, -.85, Math.PI + .5, 'reach', .97);       // spinning the wheel
+  person(-1.35, 1.25, Math.PI - .7, 'reach', .95);     // browsing the table
   person(-6.2, 4.2, .9, 'walk'); person(6.4, 1.2, -1.9, 'walk', .96); person(5.6, 6.8, Math.PI - .5, 'phone'); person(-3.8, 7.6, 2.6, 'walk', .98);
   person(-8.2, -7.4, .4, 'stand', .97); person(9.8, -8.6, -2.6, 'walk');
 }
@@ -1056,8 +1168,8 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = .07; controls.maxPolarAngle = Math.PI * .495; controls.minDistance = .6; controls.maxDistance = 30; controls.target.set(0, 1.2, 0);
 const VIEWS = {
   overview:[[7.6, 4.6, 10.4], [0, 1.2, -.2]], front:[[0, 1.65, 9.2], [0, 1.5, 0]], mall:[[-6.5, 7.3, 13.5], [0, 1, -1]], top:[[0, 10.2, .6], [0, 0, .2]],
-  tree:[[1.0, 1.55, 6.6], [2.6, 1.35, 1.7]], wheel:[[-2.0, 1.5, 4.6], [-3.05, 1.25, 1.72]], counter:[[.3, 1.75, 1.7], [2.6, 1.25, -1.2]], rail:[[.4, 1.7, 3.1], [-2.8, 1.2, -.2]],
-  table:[[1.2, 1.9, 2.6], [-.2, .95, .55]], wall:[[0, 1.7, 2.6], [0, 1.8, -2.4]], back:[[-5.2, 2.4, -10.5], [0, 1.5, -2.5]],
+  tree:[[.9, 1.55, 5.4], [2.95, 1.45, 1.45]], wheel:[[.9, 1.6, 1.3], [1.6, 1.15, -1.6]], counter:[[2.2, 1.75, 1.0], [3.1, 1.4, -1.8]], rail:[[-1.0, 1.7, 3.2], [-3.0, 1.25, -.1]],
+  table:[[1.0, 1.9, 2.4], [-.25, .95, .3]], wall:[[-.6, 1.8, 2.3], [-.8, 1.9, -2.4]], back:[[-5.2, 2.4, -10.5], [0, 1.5, -2.5]],
 };
 let fly = null;
 function flyTo(name, instant) { const [p, t] = VIEWS[name]; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.view === name)));
