@@ -869,7 +869,7 @@ function booth() {
   { const R = new THREE.Group(); R.position.set(-.25, TOP - .32, .3); G.add(R); RAFT = R;
     for (let i = 0; i < 22; i++) box(.045, .06, 1.5, B.oak, -1.2 + i * .114, 0, 0, R, false);
     [-1.15, 1.15].forEach(px => box(.03, .03, 1.5, B.steel, px, .05, 0, R, false)); [[-1, -.6], [1, -.6], [-1, .6], [1, .6]].forEach(([px, pz]) => cyl(.004, .004, .3, B.steel, px, .18, pz, R, 6));
-    const lp = new THREE.Group(); lp.position.set(0, -.55, 0); R.add(lp); cyl(.003, .003, .5, B.steel, -.6, .27, 0, lp, 6); cyl(.003, .003, .5, B.steel, .6, .27, 0, lp, 6);
+    const lp = new THREE.Group(); lp.position.set(0, -.34, 0); R.add(lp); cyl(.003, .003, .3, B.steel, -.6, .16, 0, lp, 6); cyl(.003, .003, .3, B.steel, .6, .16, 0, lp, 6);
     rbox(1.5, .04, .06, .012, B.brass, 0, 0, 0, lp); box(1.44, .006, .03, basic({ color:0xFFE6C4 }), 0, -.021, 0, lp, false);
     const pl = new THREE.SpotLight(0xFFDDB5, 16, 3, 1.1, .9, 2); pl.position.set(-.25, TOP - .9, .3); pl.target.position.set(-.25, 0, .3); G.add(pl, pl.target); }
   // pendant lamps over the cashier
