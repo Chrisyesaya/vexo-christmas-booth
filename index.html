@@ -198,7 +198,7 @@ const MOBILE = matchMedia('(pointer: coarse)').matches || innerWidth < 860;
 const QP = new URLSearchParams(location.search).get('q');
 const STRONG = /NVIDIA|GeForce|RTX|GTX|Quadro|Radeon (RX|Pro)|Apple M\d/i.test(GPU) && !/Intel|UHD|Iris|Vega|Radeon\(TM\) Graphics|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(GPU);
 const LOW = QP ? QP !== 'high' : (MOBILE || !STRONG);
-const TEE_N = LOW ? 44 : 72;
+const TEE_N = LOW ? 56 : 72;
 renderer.shadowMap.type = LOW ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 
@@ -945,7 +945,7 @@ function mall() {
   refl.rotation.x = -Math.PI / 2; refl.position.y = -.001; G.add(refl); G.userData.refl = refl; }
   const mt = warmMarbleCanvas(); rep(mt, 90 / 2.4, 90 / 2.4);
   const marble = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), phys({ map:mt, roughness:.16, clearcoat:.7, clearcoatRoughness:.12, transparent:true, opacity:.78 }));
-  marble.rotation.x = -Math.PI / 2; marble.receiveShadow = true; G.add(marble); G.userData.marble = marble;
+  marble.rotation.x = -Math.PI / 2; marble.receiveShadow = true; marble.userData.keep = true; G.add(marble); G.userData.marble = marble;
   // level-2 slabs around the void
   const slab = (x0, x1, z0, z1) => { const m = box(x1 - x0, .55, z1 - z0, VIC.ivory, (x0 + x1) / 2, L2 - .275, (z0 + z1) / 2, G, false); m.receiveShadow = true;
     const top = box(x1 - x0, .02, z1 - z0, phys({ map:rep(mt.clone(), (x1 - x0) / 2.4, (z1 - z0) / 2.4), roughness:.2, clearcoat:.5 }), (x0 + x1) / 2, L2 + .01, (z0 + z1) / 2, G, false); top.receiveShadow = true; };
@@ -1062,7 +1062,7 @@ function mall() {
       else if (k === 'drop') { x.fillStyle = '#0D2418'; x.fillRect(0, 0, w, h); xTree(x, 1240, 140, 620, '#EFE7D8', '#E6BE6E'); txt(x, '#CHRISTMAS', 90, 320, '400 170px Anton', '#F1EBE1', 'left', 4); txt(x, 'WITHVEXO', 90, 500, '400 170px Anton', '#E6BE6E', 'left', 4); txt(x, 'SELFIE · POST · TAG — MENANGKAN EDISI 1 OF 3', 96, 640, '700 36px "Space Mono"', '#F1EBE1', 'left', 4); }
       else { x.fillStyle = '#E8A100'; x.fillRect(0, 0, w, h); txt(x, 'SPIN & WIN', w / 2, 330, '900 230px Poppins', '#141110', 'center', 0); txt(x, 'BELANJA RP200RB = 1× PUTAR', w / 2, 520, '800 70px Poppins', '#5E0F1C', 'center', 2); txt(x, 'MUG · GANCI · VOUCHER S.D. 50%', w / 2, 640, '700 44px "Space Mono"', '#141110', 'center', 6); } }));
     const SY = 9.0, scr = new THREE.Group(); scr.position.set(0, SY, VZ0 + .35); G.add(scr); box(8.6, 5.05, .14, VIC.gold, 0, 0, -.16, scr, false); box(8.3, 4.75, .2, std({ color:0x0b0b0b, roughness:.4, metalness:.5 }), 0, 0, -.1, scr, false);
-    const sm = basic({ map:slides[0], toneMapped:true }); sm.color.setScalar(1.05); plane(8, 4.5, sm, 0, 0, .01, 0, scr);
+    const sm = basic({ map:slides[0], toneMapped:true }); sm.color.setScalar(1.05); plane(8, 4.5, sm, 0, 0, .01, 0, scr).userData.keep = true;
     [-2.5, 2.5].forEach(px => { const top = vaultY(px) - .15 - SY; cyl(.012, .012, top - 2.5, VIC.iron, px, 2.5 + (top - 2.5) / 2, -.05, scr, 6); });
     let si = 0; setInterval(() => { si = (si + 1) % slides.length; sm.map = slides[si]; sm.needsUpdate = true; dirty = true; }, 5000); }
   // instanced dentils, garland bows, bulbs and baubles
@@ -2004,7 +2004,7 @@ const _noop = THREE.Object3D.prototype.onBeforeRender;
 function mergeStatic(root, stop = new Set()) {
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), groups = new Map();
   const visit = o => { for (const c of o.children) { if (stop.has(c) || c.userData.dyn) continue;
-    if (c.isMesh && !c.isInstancedMesh && !c.isSkinnedMesh && !c.isReflector && !c.userData.keep && c.children.length === 0 && !Array.isArray(c.material) && !c.material.transparent && c.onBeforeRender === _noop && c.geometry.attributes.position && !c.geometry.morphAttributes.position) {
+    if (c.isMesh && !c.isInstancedMesh && !c.isSkinnedMesh && !c.isReflector && !c.userData.keep && c.children.length === 0 && !Array.isArray(c.material) && (!c.material.transparent || c.material.depthWrite === false) && c.onBeforeRender === _noop && c.geometry.attributes.position && !c.geometry.morphAttributes.position) {
       const k = c.material.uuid + '|' + c.castShadow + '|' + c.receiveShadow + '|' + c.renderOrder; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
     visit(c); } };
   visit(root); let removed = 0;
@@ -2029,8 +2029,31 @@ const blobM = basic({ map:BLOB, transparent:true, depthWrite:false, toneMapped:f
 const STD_KEYS = ['name', 'color', 'map', 'lightMap', 'lightMapIntensity', 'aoMap', 'aoMapIntensity', 'emissive', 'emissiveMap', 'emissiveIntensity', 'bumpMap', 'bumpScale', 'normalMap', 'normalMapType', 'normalScale', 'roughness', 'roughnessMap', 'metalness', 'metalnessMap', 'alphaMap', 'envMap', 'envMapIntensity', 'flatShading', 'transparent', 'opacity', 'side', 'alphaTest', 'depthWrite', 'depthTest', 'blending', 'vertexColors', 'toneMapped', 'visible', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits', 'shadowSide'];
 function physToStd(root) { const map = new Map(); const conv = m => { if (!m || !m.isMeshPhysicalMaterial) return m; if (!map.has(m)) { const n = new THREE.MeshStandardMaterial(); STD_KEYS.forEach(k => { const v = m[k]; if (v !== undefined) n[k] = v && (v.isColor || v.isVector2) ? v.clone() : v; }); map.set(m, n); } return map.get(m); };
   root.traverse(o => { if (o.material) o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material); }); return map.size; }
+// split multi-material meshes into one mesh per material, so the parts can merge with everything else
+function explodeMulti(root, stop = new Set()) {
+  const list = []; const visit = o => { for (const c of o.children) { if (stop.has(c) || c.userData.dyn) continue; if (c.isMesh && !c.isInstancedMesh && Array.isArray(c.material) && c.children.length === 0 && c.geometry.groups.length) list.push(c); visit(c); } }; visit(root);
+  list.forEach(c => { const g = c.geometry, byMat = new Map(); g.groups.forEach(gr => { const mi = gr.materialIndex ?? 0; if (!byMat.has(mi)) byMat.set(mi, []); byMat.get(mi).push(gr); });
+    byMat.forEach((grs, mi) => { const mat = c.material[mi]; if (!mat) return; const sg = new THREE.BufferGeometry();
+      if (g.index) { Object.keys(g.attributes).forEach(n => sg.setAttribute(n, g.attributes[n])); const idx = []; grs.forEach(gr => { const end = Math.min(gr.start + gr.count, g.index.count); for (let i = gr.start; i < end; i++) idx.push(g.index.getX(i)); }); sg.setIndex(idx); }
+      else { Object.keys(g.attributes).forEach(n => { const at = g.attributes[n], sz = at.itemSize, out = []; grs.forEach(gr => { const end = Math.min(gr.start + gr.count, at.count); for (let i = gr.start; i < end; i++) for (let k = 0; k < sz; k++) out.push(at.array[i * sz + k]); }); sg.setAttribute(n, new THREE.Float32BufferAttribute(out, sz)); }); }
+      const m = new THREE.Mesh(sg, mat); m.position.copy(c.position); m.quaternion.copy(c.quaternion); m.scale.copy(c.scale); m.castShadow = c.castShadow; m.receiveShadow = c.receiveShadow; m.renderOrder = c.renderOrder; c.parent.add(m); });
+    c.parent.remove(c); });
+  return list.length;
+}
+// identical materials (same type, colours, numbers and textures) become one shared material
+function dedupeMaterials(root, stop = new Set()) {
+  const canon = new Map(), num = v => typeof v === 'number' ? +v.toFixed(4) : v;
+  const key = m => [m.type, m.color && m.color.getHexString(), m.emissive && m.emissive.getHexString(), num(m.emissiveIntensity), num(m.roughness), num(m.metalness), num(m.opacity), m.transparent, m.side, m.depthWrite, num(m.alphaTest), m.vertexColors, m.flatShading, m.toneMapped, m.blending, num(m.envMapIntensity), num(m.bumpScale),
+    ...['map', 'emissiveMap', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'aoMap', 'lightMap'].map(k => m[k] ? m[k].uuid : ''), m.isMeshPhysicalMaterial ? [num(m.clearcoat), num(m.clearcoatRoughness), num(m.sheen), num(m.transmission)].join() : ''].join('|');
+  const visit = o => { for (const c of o.children) { if (stop.has(c) || c.userData.dyn) continue; if (c.isMesh && !c.userData.keep) { const sw = m => { if (!m || m.isShaderMaterial) return m; const k = key(m); if (!canon.has(k)) canon.set(k, m); return canon.get(k); }; c.material = Array.isArray(c.material) ? c.material.map(sw) : sw(c.material); } visit(c); } };
+  visit(root); return canon.size;
+}
 function optimize() {
+  FIRE.forEach(f => f.flames.forEach(m => m.userData.dyn = true));
   if (LOW) physToStd(scene);
+  const stopB = new Set([BOOTH.userData.wheel, RAFT].filter(Boolean));
+  explodeMulti(MALL); explodeMulti(BOOTH, stopB); if (RAFT) explodeMulti(RAFT);
+  dedupeMaterials(MALL); dedupeMaterials(BOOTH, stopB); if (RAFT) dedupeMaterials(RAFT);
   FIRE.forEach(f => f.flames.forEach(m => m.userData.dyn = true));
   let n = mergeStatic(MALL); if (RAFT) n += mergeStatic(RAFT);
   n += mergeStatic(BOOTH, new Set([BOOTH.userData.wheel, RAFT].filter(Boolean)));
