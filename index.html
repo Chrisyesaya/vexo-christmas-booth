@@ -1766,23 +1766,63 @@ function origWheel() {
   W.userData.disc = spinner; return W;
 }
 /* ---------------------------------------------------------------- roll-up floor banners */
+/* roll-up banner art: 850 x 2000 px = 0.85 x 2.0 m */
+function foil(x, w, h, draw, y0, y1) { const t = cnv(w, h), c = t.getContext('2d'); draw(c); c.globalCompositeOperation = 'source-in';
+  const g = c.createLinearGradient(0, y0, w * .35, y1); g.addColorStop(0, '#F8E6AE'); g.addColorStop(.32, '#D3A048'); g.addColorStop(.52, '#F5DA92'); g.addColorStop(.78, '#B58232'); g.addColorStop(1, '#E8C474'); c.fillStyle = g; c.fillRect(0, 0, w, h); x.drawImage(t, 0, 0); }
+function grain(x, w, h, n, a) { for (let i = 0; i < n; i++) { x.fillStyle = `rgba(255,236,210,${rnd() * a})`; x.fillRect(rnd() * w, rnd() * h, 1.4, 1.4); } }
+function inkFit(x, s, tpl, width) { x.letterSpacing = '0px'; x.font = tpl.replace('{s}', 100); const m = x.measureText(s); return Math.floor(100 * width / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight)); }
+function inkLine(c, s, tpl, size, left, top, color) { c.letterSpacing = '0px'; c.font = tpl.replace('{s}', size); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; const m = c.measureText(s);
+  c.fillStyle = color; c.fillText(s, left + m.actualBoundingBoxLeft, top + m.actualBoundingBoxAscent); return top + m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; }
+function sparkle(x, cx, cy, r, col) { x.fillStyle = col; x.beginPath(); x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + r, cy); x.quadraticCurveTo(cx, cy, cx, cy + r); x.quadraticCurveTo(cx, cy, cx - r, cy); x.quadraticCurveTo(cx, cy, cx, cy - r); x.fill(); }
 function rollTex(kind) {
-  if (kind === 'campaign') return canvasTex(850, 2000, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#16120e'); g.addColorStop(1, '#0a0908'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(255,230,190,${rnd() * .03})`; x.fillRect(rnd() * w, rnd() * h, 1, 1); }
-    logoAt(x, w / 2, 210, 230, '#E6BE6E');
-    txt(x, 'STREET', w / 2, 560, '400 230px Anton', '#F1EBE1', 'center', 6); txt(x, 'CHRISTMAS,', w / 2, 780, '400 190px Anton', '#F1EBE1', 'center', 4); txt(x, 'UNFILTERED.', w / 2, 990, '400 172px Anton', '#E6BE6E', 'center', 4);
-    txt(x, 'Silent night, darker mind.', w / 2, 1120, `62px ${GOTH}`, '#C9261A', 'center', 0);
-    xTree(x, w / 2, 1200, 420, '#EFE7D8', '#E6BE6E');
-    x.fillStyle = '#5E0F1C'; x.fillRect(60, 1690, w - 120, 150); txt(x, 'POP-UP · 1–31 DES 2026', w / 2, 1745, '400 66px Anton', '#F1EBE1', 'center', 6); txt(x, 'ATRIUM LANTAI DASAR', w / 2, 1808, '700 30px "Space Mono"', '#E6BE6E', 'center', 6);
-    txt(x, '#CHRISTMASWITHVEXO', w / 2, 1920, '700 34px "Space Mono"', '#9a9184', 'center', 6); });
-  const shot = snap(800, 900, (sc, cam, key) => { const t = teeProto('rider:black'); t.position.set(-.33, .95, -.05); t.rotation.y = .25; sc.add(t); const hd = hoodieProto('darker:burg'); hd.position.set(.36, 1.0, -.2); hd.rotation.y = -.25; sc.add(hd);
-    const c = merch('capVIP', .2); c.position.set(.05, 0, .3); c.rotation.y = -.5; sc.add(c); podium(sc, .62, 0x141110); sc.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
-    cam.position.set(0, .7, 3.0); cam.lookAt(0, .5, 0); key.position.set(1.2, 2.6, 2.2); key.target.position.set(0, .4, 0); });
-  return canvasTex(850, 2000, (x, w, h) => { x.fillStyle = '#5E0F1C'; x.fillRect(0, 0, w, h); const g = x.createRadialGradient(w / 2, 900, 50, w / 2, 900, 900); g.addColorStop(0, 'rgba(255,190,140,.25)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    txt(x, 'NEW DROP', w / 2, 150, '400 170px Anton', '#F1EBE1', 'center', 8); txt(x, 'X-MAS CLUB 2026', w / 2, 270, '700 44px "Space Mono"', '#E6BE6E', 'center', 10);
-    x.drawImage(shot, 25, 360); x.fillStyle = '#E6BE6E'; x.fillRect(60, 1300, w - 120, 4);
-    [['GRAPHIC TEES', 'RP150–200RB'], ['OUTERWEAR', 'RP250–300RB'], ['TOPI', 'RP75RB']].forEach(([a, b], i) => { txt(x, a, 80, 1380 + i * 110, '400 80px Anton', '#F1EBE1', 'left', 4); txt(x, b, w - 80, 1384 + i * 110, '700 34px "Space Mono"', '#E6BE6E', 'right', 4); });
-    logoAt(x, w / 2, 1840, 170, '#E6BE6E'); });
+  const M = 74, CREAM = '#F1EADF', GOLD = '#E3BC6C', MUTE = 'rgba(241,234,223,.58)';
+  if (kind === 'campaign') return canvasTex(850, 2000, (x, w, h) => { const col = w - 2 * M;
+    x.fillStyle = '#0D0B09'; x.fillRect(0, 0, w, h);
+    let g = x.createRadialGradient(w / 2, 640, 30, w / 2, 640, 600); g.addColorStop(0, 'rgba(214,150,64,.36)'); g.addColorStop(.5, 'rgba(120,36,22,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    g = x.createLinearGradient(0, h * .5, 0, h); g.addColorStop(0, 'rgba(94,15,28,0)'); g.addColorStop(1, 'rgba(94,15,28,.42)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    grain(x, w, h, 16000, .04);
+    // header: mark + edition
+    foil(x, w, h, c => logoAt(c, M + 36, 112, 72, '#ffffff'), 76, 150);
+    txt(x, 'X-MAS CLUB', w - M, 98, '700 25px "Space Mono"', GOLD, 'right', 7); txt(x, 'EDISI 2026', w - M, 134, '700 21px "Space Mono"', MUTE, 'right', 7);
+    // hero: the X tree in gold foil, a few soft sparkles
+    foil(x, w, h, c => xTree(c, w / 2, 214, 650, '#ffffff', '#ffffff'), 214, 864);
+    [[178, 360, 15], [664, 420, 11], [222, 720, 9], [632, 676, 16], [690, 286, 8]].forEach(([sx, sy, r], i) => sparkle(x, sx, sy, r, i % 2 ? 'rgba(241,234,223,.75)' : 'rgba(227,188,108,.85)'));
+    // headline: justified stack
+    let y = 966; const T = '400 {s}px Anton', fs = inkFit(x, 'UNFILTERED.', T, col);
+    y = inkLine(x, 'STREET', T, fs, M, y, CREAM) + 30;
+    y = inkLine(x, 'CHRISTMAS,', T, fs, M, y, CREAM) + 18;
+    const yU = y; foil(x, w, h, c => { y = inkLine(c, 'UNFILTERED.', T, fs, M, yU, '#ffffff'); }, yU, yU + fs);
+    txt(x, 'Silent night, darker mind.', M, y + 70, `50px ${GOTH}`, 'rgba(241,234,223,.8)', 'left', 0);
+    // footer
+    foil(x, w, h, c => { c.fillStyle = '#fff'; c.fillRect(M, 1752, col, 2); }, 1744, 1764);
+    txt(x, 'POP-UP STORE', M, 1800, '700 19px "Space Mono"', MUTE, 'left', 6); txt(x, '1–31 Des 2026', M, 1846, '600 34px Poppins', CREAM, 'left', 0);
+    txt(x, 'LOKASI', w - M, 1800, '700 19px "Space Mono"', MUTE, 'right', 6); txt(x, 'Atrium Lantai Dasar', w - M, 1846, '600 34px Poppins', CREAM, 'right', 0);
+    txt(x, '#ChristmasWithVEXO', M, 1918, '700 23px "Space Mono"', GOLD, 'left', 3); });
+  const shot = snap(820, 900, (sc, cam, key) => {
+    const t = teeProto('kanji:cream'); t.position.set(-.3, .98, .04); t.rotation.y = .24; sc.add(t);
+    const hd = hoodieProto('darker:black'); hd.position.set(.34, 1.05, -.24); hd.rotation.y = -.22; sc.add(hd);
+    const c = merch('capVIP', .2); c.position.set(.04, 0, .36); c.rotation.y = -.62; sc.add(c);
+    sc.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(.75, .6), new THREE.ShadowMaterial({ opacity:.38 })); fl.rotation.x = -Math.PI / 2; fl.position.set(.04, 0, .38); fl.receiveShadow = true; sc.add(fl);
+    cam.position.set(0, .78, 3.15); cam.lookAt(0, .56, 0); key.position.set(-1.1, 2.9, 2.3); key.target.position.set(0, .5, 0); });
+  return canvasTex(850, 2000, (x, w, h) => { const col = w - 2 * M;
+    let g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6C1323'); g.addColorStop(.55, '#480B16'); g.addColorStop(1, '#21060B'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    g = x.createRadialGradient(w / 2, 860, 60, w / 2, 860, 600); g.addColorStop(0, 'rgba(255,200,150,.3)'); g.addColorStop(1, 'rgba(255,200,150,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    grain(x, w, h, 16000, .035);
+    // header
+    txt(x, 'X-MAS CLUB 2026', M, 112, '700 24px "Space Mono"', GOLD, 'left', 7); foil(x, w, h, c => logoAt(c, w - M - 30, 112, 60, '#ffffff'), 80, 144);
+    const T = '400 {s}px Anton'; let y = inkLine(x, 'NEW DROP', T, inkFit(x, 'NEW DROP', T, col), M, 176, CREAM);
+    txt(x, 'Koleksi Natal, edisi terbatas', M, y + 52, '500 30px Poppins', 'rgba(241,234,223,.82)', 'left', 0);
+    // product shot
+    x.drawImage(shot, (w - 820) / 2, 410);
+    // price list
+    const rows = [['Graphic Tee', 'Rp150–200rb'], ['Outerwear', 'Rp250–300rb'], ['Topi', 'Rp75rb']];
+    rows.forEach(([n, p], i) => { const ry = 1392 + i * 98; txt(x, n, M, ry, '600 40px Poppins', CREAM, 'left', 0); txt(x, p, w - M, ry, '500 38px Poppins', GOLD, 'right', 0);
+      if (i < rows.length - 1) { x.fillStyle = 'rgba(241,234,223,.16)'; x.fillRect(M, ry + 49, col, 2); } });
+    // spin & win call-out
+    foil(x, w, h, c => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(M, 1668, col, 92, 46); c.fill(); }, 1668, 1760);
+    txt(x, 'Belanja Rp200rb = 1× Spin & Win', w / 2, 1716, '700 31px Poppins', '#2A0A10', 'center', 0);
+    foil(x, w, h, c => logoAt(c, w / 2, 1872, 84, '#ffffff'), 1830, 1915); });
 }
 function rollUp(G, x, z, ry, map) {
   const R = new THREE.Group(); R.position.set(x, 0, z); R.rotation.y = ry; G.add(R);
