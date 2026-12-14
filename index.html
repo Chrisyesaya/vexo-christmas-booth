@@ -1282,11 +1282,11 @@ function booth() {
     const glass = phys({ color:0xFFF1D6, roughness:.05, transmission:0, transparent:true, opacity:.35, clearcoat:1, emissive:0xFFB45A, emissiveIntensity:.35, depthWrite:false });
     const fil = basic({ color:0xFFD48A }); fil.color.setScalar(2.2);
     const cordM = std({ color:0x151312, roughness:.7 });
+    const FILG = {}, filGeo = big => FILG[big] || (FILG[big] = mergeGeometries([0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * 6.283, c = new THREE.CylinderGeometry(.0008 * big, .0008 * big, .028 * big, 4, 1); c.rotateX(Math.sin(a) * .28); c.rotateZ(-Math.cos(a) * .28); c.translate(Math.cos(a) * .0075 * big, 0, Math.sin(a) * .0075 * big); return c; })));
     const edison = (p, parent, big = 1) => { const g = new THREE.Group(); g.position.copy(p); parent.add(g);
       const sock = new THREE.Mesh(new THREE.CylinderGeometry(.016 * big, .016 * big, .045 * big, 12), B.brass); sock.position.y = .02 * big; g.add(sock);
       const bulbG = new THREE.SphereGeometry(.032 * big, 18, 14); bulbG.scale(1, 1.35, 1); const bulb = new THREE.Mesh(bulbG, glass); bulb.position.y = -.035 * big; g.add(bulb);
-      const f = new THREE.Mesh(new THREE.TorusGeometry(.012 * big, .0018 * big, 6, 18, Math.PI * 1.6), fil); f.position.y = -.035 * big; f.rotation.z = .3; g.add(f);
-      const f2 = f.clone(); f2.rotation.y = Math.PI / 2; g.add(f2); return g; };
+      const f = new THREE.Mesh(filGeo(big), fil); f.position.y = -.035 * big; g.add(f); return g; };
     // festoon strings: three catenaries criss-crossing the booth under the beams
     const festoon = (a2, b2, sag, n) => { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, p = new THREE.Vector3().lerpVectors(a2, b2, t); p.y -= sag * 4 * t * (1 - t); pts.push(p); }
       const c = new THREE.CatmullRomCurve3(pts); R.add(new THREE.Mesh(new THREE.TubeGeometry(c, 80, .004, 5), cordM));
