@@ -669,13 +669,13 @@ function mechanicTex(){return tex(900,1200,(g,w,h)=>{
   g.textAlign='left';g.fillStyle=COL.goldHi;g.font=`600 30px ${F}`;spacing(g,6);g.fillText('EVENT NATAL · VEXO POP-UP',60,90);spacing(g,0);
   g.fillStyle=COL.cream;g.font=`900 104px ${F}`;g.fillText('#CHRISTMAS',56,215);g.fillStyle=COL.gold;g.fillText('WITHVEXO',56,320);
   g.fillStyle=COL.cream;g.font=`400 32px ${F}`;g.fillText('Selfie, post, tag — menangkan edisi limited.',60,385);
-  const steps=['Selfie dengan produk VEXO di depan pohon natal booth ini.','Post di Instagram pakai #christmaswithvexo.',`Tag 3 teman kamu + tag akun IG VEXO ${IG_HANDLE}.`];
+  const steps=['Selfie di bawah X-Tree bareng produk VEXO.','Post di Instagram Story pakai #christmaswithvexo.',`Tag akun IG VEXO ${IG_HANDLE}.`];
   let y=500;steps.forEach((s,i)=>{g.beginPath();g.arc(105,y+18,40,0,TAU);g.fillStyle=COL.gold;g.fill();g.fillStyle=COL.ink;g.font=`900 44px ${F}`;g.textAlign='center';g.fillText(String(i+1),105,y+34);
     g.textAlign='left';g.fillStyle=COL.cream;g.font=`600 36px ${F}`;const ny=wrap(g,s,170,y+10,670,46);y=Math.max(ny,y+92)+28});
   rr(g,50,y+10,800,h-y-60,26);g.fillStyle=COL.red;g.fill();g.lineWidth=4;g.strokeStyle=COL.gold;g.stroke();
   g.fillStyle=COL.goldHi;g.font=`900 64px ${F}`;g.fillText('3 PEMENANG',90,y+100);
-  g.fillStyle=COL.cream;g.font=`600 36px ${F}`;const yy=wrap(g,'Baju + Topi desain LIMITED',90,y+156,720,46);
-  g.font=`400 28px ${F}`;g.fillStyle='rgba(243,237,228,.85)';wrap(g,'Hanya bisa didapat dari menang undian — tidak dijual.',90,yy+6,720,38);
+  g.fillStyle=COL.cream;g.font=`600 36px ${F}`;const yy=wrap(g,'Kaos + topi X-MAS Club',90,y+156,720,46);
+  g.font=`400 28px ${F}`;g.fillStyle='rgba(243,237,228,.85)';wrap(g,'Diumumkan 25 Des. Hadiah tidak dijual.',90,yy+6,720,38);
 })}
 function prizeTex(){return tex(840,1200,(g,w,h)=>{
   g.fillStyle='#120e0d';g.fillRect(0,0,w,h);g.fillStyle=goldGrad(g,0,0,w,0);g.fillRect(0,0,w,14);
@@ -704,9 +704,9 @@ function poleSignTex(kind){return tex(600,840,(g,w,h)=>{
     g.textAlign='left';g.fillStyle=COL.ink;g.font=`600 24px ${F}`;spacing(g,5);g.fillText('SELFIE · POST · TAG',40,64);spacing(g,0);
     g.font=`900 72px ${F}`;g.fillText('#christmas',34,170);g.fillText('withvexo',34,252);
     g.fillStyle=COL.cream;g.font=`600 30px ${F}`;let y=400;
-    ['1. Selfie di pohon natal VEXO','2. Post di Instagram','3. Tag 3 teman + akun VEXO'].forEach(t=>{g.fillText(t,40,y);y+=56});
+    ['1. Selfie di X-Tree VEXO','2. Post di Instagram Story','3. Tag @vexo.studio'].forEach(t=>{g.fillText(t,40,y);y+=56});
     rr(g,30,600,w-60,200,22);g.fillStyle=COL.red;g.fill();g.fillStyle=COL.goldHi;g.font=`900 50px ${F}`;g.fillText('3 PEMENANG',60,676);
-    g.fillStyle=COL.cream;g.font=`600 30px ${F}`;g.fillText('Baju + topi LIMITED',60,728);g.font=`400 24px ${F}`;g.fillText('hanya lewat undian',60,766);
+    g.fillStyle=COL.cream;g.font=`600 30px ${F}`;g.fillText('Kaos + topi X-MAS Club',60,728);g.font=`400 24px ${F}`;g.fillText('diumumkan 25 Des',60,766);
   }
 })}
 const SEGMENTS=[
@@ -1186,7 +1186,7 @@ function totemTex(kind) {
       txt(x, 'SETIAP BELANJA', w / 2, 820, '700 34px "Space Mono"', '#F1EBE1', 'center', 6); txt(x, 'RP200.000', w / 2, 900, '400 96px Anton', '#F1EBE1', 'center', 6); txt(x, '= 1× PUTAR', w / 2, 990, '700 34px "Space Mono"', '#F1EBE1', 'center', 6);
       ['MUG VEXO', 'GANCI VEXO', 'VOUCHER 10%', 'VOUCHER 25%', 'VOUCHER 50%'].forEach((t, i) => txt(x, t, w / 2, 1120 + i * 62, '700 32px "Space Mono"', '#E6BE6E', 'center', 6)); txt(x, '1–31 DES 2026', w / 2, 1500, '700 30px "Space Mono"', '#a8a090', 'center', 6); }
     else { xTree(x, w / 2, 110, 560, '#EFE7D8', '#E6BE6E'); txt(x, '#CHRISTMAS', w / 2, 760, '400 104px Anton', '#F1EBE1', 'center', 4); txt(x, 'WITHVEXO', w / 2, 870, '400 104px Anton', '#E6BE6E', 'center', 4);
-      ['1. FOTO DI X-TREE', '2. UPLOAD + HASHTAG', '3. TAG VEXO & 3 TEMAN'].forEach((t, i) => txt(x, t, w / 2, 1010 + i * 64, '700 32px "Space Mono"', '#F1EBE1', 'center', 4)); txt(x, '3 PEMENANG · KAOS + TOPI', w / 2, 1260, '700 32px "Space Mono"', '#E6BE6E', 'center', 4); txt(x, '1 OF 3', w / 2, 1360, '400 110px Anton', '#E6BE6E', 'center', 10); txt(x, 'DIUMUMKAN 25.12.26', w / 2, 1500, '700 30px "Space Mono"', '#a8a090', 'center', 6); } });
+      ['1. FOTO DI X-TREE', '2. POST DI STORY', '3. TAG @VEXO.STUDIO'].forEach((t, i) => txt(x, t, w / 2, 1010 + i * 64, '700 32px "Space Mono"', '#F1EBE1', 'center', 4)); txt(x, '3 PEMENANG · KAOS + TOPI', w / 2, 1260, '700 32px "Space Mono"', '#E6BE6E', 'center', 4); txt(x, '1 OF 3', w / 2, 1360, '400 110px Anton', '#E6BE6E', 'center', 10); txt(x, 'DIUMUMKAN 25.12.26', w / 2, 1500, '700 30px "Space Mono"', '#a8a090', 'center', 6); } });
 }
 function bagTex() { return canvasTex(256, 320, (x, w, h) => { x.fillStyle = '#121110'; x.fillRect(0, 0, w, h); logoAt(x, w / 2, h * .42, 110, '#D9B266'); txt(x, 'VEXO', w / 2, h * .74, '400 40px Anton', '#EFE7D8', 'center', 8); }); }
 function decalTex() { return canvasTex(1024, 1024, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = '#D4AE63'; x.lineWidth = 10; x.beginPath(); x.arc(w / 2, h / 2, w * .46, 0, Math.PI * 2); x.stroke(); x.lineWidth = 3; x.beginPath(); x.arc(w / 2, h / 2, w * .42, 0, Math.PI * 2); x.stroke();
@@ -1665,7 +1665,7 @@ function bannerTex() {
     txt(x, '#CHRISTMAS', w / 2, 110, '400 104px Anton', '#F5EEDF', 'center', 4); txt(x, 'WITHVEXO', w / 2, 220, '400 104px Anton', '#E6BE6E', 'center', 4);
     txt(x, 'MENANGKAN KAOS + TOPI EDISI 1 OF 3', w / 2, 290, '700 19px "Space Mono"', '#F1EBE1', 'center', 3);
     x.drawImage(shot, 0, 320);
-    [['01', 'SELFIE DI DEPAN POHON NATAL VEXO'], ['02', 'UPLOAD DI INSTAGRAM + HASHTAG'], ['03', 'TAG VEXO & 3 TEMAN']].forEach(([n, t], i) => { const y = 1010 + i * 60; txt(x, n, 70, y, '400 40px Anton', '#E6BE6E', 'left', 2); txt(x, t, 130, y + 2, '700 19px "Space Mono"', '#F1EBE1', 'left', 2); });
+    [['01', 'SELFIE DI BAWAH X-TREE + PRODUK VEXO'], ['02', 'POST DI INSTAGRAM STORY'], ['03', 'TAG @VEXO.STUDIO']].forEach(([n, t], i) => { const y = 1010 + i * 60; txt(x, n, 70, y, '400 40px Anton', '#E6BE6E', 'left', 2); txt(x, t, 130, y + 2, '700 19px "Space Mono"', '#F1EBE1', 'left', 2); });
     txt(x, 'PEMENANG DIUMUMKAN 25.12.26', w / 2, 1230, '700 20px "Space Mono"', '#E6BE6E', 'center', 4);
     x.fillStyle = '#C9A257'; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(i * w / 8, h); x.lineTo((i + .5) * w / 8, h - 30); x.lineTo((i + 1) * w / 8, h); x.fill(); } });
 }
